@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Календарь услуг · TravelLine</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eaf0f8;color:#19345c;font:14px Roboto,Arial,sans-serif;display:grid;place-items:center;min-height:100dvh}
+main{width:min(100vw,390px);height:min(100dvh,844px);position:relative;background:white;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 50px #19345c20;border-radius:16px}
+button,input,select{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}button:active{filter:brightness(.91)}button:hover{color:#1d44ce}header{background:#163d9d;color:white;display:flex;align-items:center;gap:12px;padding:0 16px;min-height:60px}h1{font-size:20px;flex:1;font-weight:500;margin:0}header button:hover{color:white}
+nav{display:grid;gap:10px;padding:12px 10px 14px}
+.seg,.date{display:flex;align-items:stretch;border-radius:10px;background:#c6dafa;padding:2px;height:32px;color:#476185}
+.seg button{flex:1;position:relative;border-radius:9px}.seg.resources button{flex:1 0 auto;font-size:12px}
+.seg button[aria-pressed=true]{background:white;box-shadow:0 2px 4px #19345c35}
+.seg button[aria-pressed=false]+button[aria-pressed=false]:before{content:"";position:absolute;left:0;top:6px;width:1px;height:16px;background:#9fafc6}
+.date{height:40px;background:#f0f5ff;color:#1d44ce;font-weight:500;font-size:16px}.date button{flex:1}.date .arr,header .arr{flex:none;width:38px;font-size:28px}
+#grid{flex:1;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
+.table{display:grid;isolation:isolate;padding-bottom:72px;grid-template-columns:repeat(4,1fr)}
+.cell{min-width:0;background:white;box-shadow:inset -1px -1px #d8e3f0;padding:4px;position:relative;min-height:118px}
+.label,.head{background:#f7f9fd;font-size:13px;font-weight:500;position:sticky;z-index:3;left:0;padding:14px 6px;overflow-wrap:anywhere}
+.head{top:0;left:auto;min-height:44px;text-align:center;padding:0 3px;display:grid;place-items:center;z-index:5}
+.head:first-child{left:0;z-index:6}.wk{background:#edf6ff}.head.wk{background:#dbebff}.off{background:#ebeff4}.shut{background:repeating-linear-gradient(45deg,#f5f7fb 0 5px,#cdd5df 5px 6px)}
+small{display:block;color:#546b89;font-size:11px;margin-top:8px}.label small{font-size:10px}
+.card{background:#d5e7ff;padding:6px 5px;display:flex;flex-direction:column;align-items:start;gap:4px;border-radius:6px;width:100%;font-size:12px;line-height:1.15;text-align:left;overflow:hidden;min-height:79px}
+.card strong{font-size:13px;font-weight:600}.card span{font-size:11px}.card:active,.card:focus-visible,.card.highlight{outline:2px solid #1d44ce;outline-offset:-2px;background:#adcfff}
+.over{background:#ffd4a3}.closed{background:#ffd6d3}.warn{color:#971926}.tag{background:#ffb662;color:#703400;padding:1px 3px;border-radius:3px}.pause{color:#163d9d}
+.more{font-size:13px;color:#1d44ce;width:100%;padding:7px 0 2px}
+.hours{grid-auto-rows:120px;grid-template-rows:44px}.hours .cell:not(.head){min-height:120px}.hours .label{background:white;color:#546b89;font-size:12px}.hours .cell{padding:0 3px}.hours .label:not(.head){padding-top:7px;text-align:center}
+.slot{position:relative;z-index:2;display:flex;gap:2px;pointer-events:none}.slot .card{min-height:0;pointer-events:auto;font-size:13px;padding:6px 5px;gap:3px}.slot .card strong{font-size:14px}.slot .compact{padding:3px;font-size:11px;gap:1px}.slot .compact strong{font-size:12px}
+.rest{position:absolute;background:#e3ecfb;color:#163d9d;font-size:12px;padding:7px;top:100%;height:30px;width:100%;border-radius:4px}
+.now{position:absolute;left:0;right:0;top:70px;border-top:2px solid #d43140;z-index:3;pointer-events:none}.label .now{top:59px;background:#d43140;border-radius:5px;color:white;padding:3px}
+.fab{position:absolute;right:16px;bottom:18px;border-radius:50%;width:48px;height:48px;display:grid;place-items:center;background:#1d44ce;box-shadow:0 3px 8px #18346455;z-index:8}
+#toast{position:absolute;bottom:18px;left:12px;background:#163d73;color:white;padding:14px;border-radius:10px;z-index:9;max-width:72%}
+dialog{border:none;padding:0;color:inherit;width:min(100vw,390px);max-width:100%;max-height:min(94dvh,810px);margin:auto auto max(0px,calc((100dvh - 844px)/2));border-radius:18px;overscroll-behavior:contain}
+dialog::backdrop{background:#10244873}.sheet{padding:18px 16px 26px}.sheet h2{margin:6px 0 20px;font-size:20px;font-weight:500}.close{float:right;font-size:25px;width:32px}
+.row{display:flex;text-align:left;align-items:center;gap:12px;border-bottom:1px solid #d8e3f0;padding:13px 0;width:100%;font-size:15px}.row div{flex:1}.row small{font-size:13px;margin:3px 0}.row i{width:42px;height:36px;border:1px solid #d8e3f0;border-radius:6px}.row b{font-weight:500}.hint{background:#edf6ff;padding:14px;border-radius:10px;line-height:1.5;margin:12px 0}
+.primary{width:100%;background:#1d44ce;color:white;height:48px;border-radius:8px;text-transform:uppercase;font-size:14px;font-weight:600;margin-top:18px}.primary:hover{color:white}.primary:disabled{opacity:.5}
+label{display:block;border:1px solid #9fafc6;padding:7px 12px;border-radius:8px;margin:14px 0;font-size:12px;color:#476185}select,input{display:block;font-size:16px;width:100%;height:28px;color:#19345c}select{appearance:none;background:url(data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJhcnJvd19kcm9wX2Rvd24iPgo8cGF0aCBpZD0iVmVjdG9yIiBkPSJNMTYuNTkgOC4yOTVMMTIgMTIuODc1TDcuNDEgOC4yOTVMNiA5LjcwNUwxMiAxNS43MDVMMTggOS43MDVMMTYuNTkgOC4yOTVaIiBmaWxsPSIjOUZBRkM2Ii8+CjwvZz4KPC9zdmc+Cg==) right center / 22px 22px no-repeat}
+a,.link{color:#1d44ce;text-decoration:none}.link{padding:12px 0}
+@media(max-width:480px){main{width:100vw;height:100dvh;border-radius:0}dialog{width:100vw;margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}}
+@media(max-width:370px){.table:not(.hours){min-width:360px}.seg.resources button{font-size:12px}.card{padding-left:3px;padding-right:3px}}
+.normal{background:#d5e7ff}.cell.highlight{outline:2px solid #1d44ce}.hours .head{line-height:1.15}
+dialog:has(form){height:min(844px,100dvh);max-height:100dvh}
+form.sheet{padding-top:6px;padding-bottom:14px}
+form label{margin:11px 0}
+form .primary{margin-top:8px}
+form #cost p{margin:6px 0}
+.hours .cell:not(.head):not(.label){z-index:auto}
+.hours .label.head{background:#f7f9fd}
+
+dialog:has(.legend){height:min(844px,100dvh);max-height:100dvh;border-radius:16px}
+dialog:has(.legend)::backdrop{background:transparent}
+.legend header{position:sticky;top:0;padding-left:0;gap:0}
+.legend header button{width:44px;height:48px;font-size:28px}
+.legend h2{line-height:18px;margin:18px 18px 14px;font-size:16px;font-weight:600}
+.legend ul{display:grid;gap:23px;list-style:none;padding:0 18px;margin:0 0 24px}
+.legend li{display:flex;align-items:center;gap:16px;font-size:15px;font-weight:500}
+.legend li::before{content:"";flex:0 0 46px;box-sizing:border-box;height:42px;border-radius:7px;border:1px solid #d8e3f0;background:var(--sample,white)}
+.legend .striped{--sample:repeating-linear-gradient(135deg,#ebeff4 0 6px,#cdd5df 6px 7px)}
+@media(max-width:480px){dialog:has(.legend){height:100dvh;border-radius:0}}
+
+.legend{display:flex;flex-direction:column;min-height:100%;padding-bottom:28px}
+.legend ul{margin-bottom:0}
+.legend ul+h2{margin-top:24px}
+.legend ul:last-of-type{margin-bottom:19px}
+.legend .primary{margin:auto 16px 0;width:calc(100% - 32px);border-radius:4px;flex-shrink:0}
+
+dialog:has(.order-screen){height:min(844px,100dvh);max-height:100dvh;border-radius:16px}
+dialog:has(.order-screen)::backdrop{background:transparent}
+.order-screen header{padding-left:0;gap:0;position:sticky;top:0;z-index:1}
+.order-screen header button{font-size:32px;width:44px;height:48px}
+.order-body{display:flex;flex-direction:column;min-height:calc(min(844px,100dvh) - 60px);padding:20px 16px 28px}
+.summary{background:#eaf3ff;padding:14px;border-radius:12px;min-height:104px;font-size:15px}
+.summary h2{margin:0 0 18px;font-size:22px;font-weight:500}
+.summary strong{float:right;color:#163d9d;font-size:17px;margin-top:3px}
+.summary small{font-size:14px}
+.confirmed{float:right;background:#d1f3e4;color:#136945;padding:7px 18px;border-radius:16px;margin-top:-6px;font-size:14px}
+.order-body h3{margin:20px 0 8px;font-size:18px;font-weight:500}
+.order-body .row{padding:9px 0;min-height:69px;font-size:16px}
+.order-body button.row{color:#1d44ce;text-align:left}
+.order-body .service-link{justify-content:space-between}
+.service-link b{font-size:26px;margin-right:10px}
+.service-link small{margin-top:7px;font-size:14px}
+.payment{display:grid;grid-template-columns:1fr auto;gap:14px;background:#f4f7fc;padding:14px 12px;border-radius:10px;margin:14px 0 8px;font-size:15px}
+.payment span:first-of-type{color:#546b89;font-size:14px}
+.order-body .primary{margin-top:auto;flex-shrink:0}
+.order-body .hint{margin:20px 0 0;color:#163d9d}
+@media(max-width:480px){dialog:has(.order-screen){height:100dvh;border-radius:0}.order-body{min-height:calc(100dvh - 60px)}}
+dialog:has(form) header{position:sticky;top:0;z-index:2;padding-left:4px;gap:2px}
+.review h3{margin:18px 0 10px;font-size:18px}
+.item{background:#f0f5ff;border-radius:12px;padding:14px 14px 0;margin-bottom:12px}
+.item div,.total{display:flex;justify-content:space-between;font-size:16px}
+.item p{margin:9px 0 6px}
+.item small{font-size:13px;line-height:1.45;margin:3px 0}
+.item .link{font-size:14px;min-height:44px}
+.item .warn{color:#aa3030}
+.add{color:#1d44ce;border:1px solid #a7bcee;border-radius:8px;width:100%;height:46px;font-size:16px}
+.total{padding:18px 0 12px}.total b{font-size:18px}
+.review .primary,.editor .primary{margin:10px 0}
+.editor .payment{margin:12px 0}
+.order-body>.primary{min-height:48px;margin-top:16px}
+.order-body>.add{margin-top:16px;flex-shrink:0}
+.sheet .danger{background:#b12c35}
+.sheet .primary+.add{margin-top:12px}
+.item.cancelled{background:#fff0ee;padding-top:12px}
+.cancelled b{color:#982720}
+.item .status{color:#1745bd;font-weight:600;margin-top:8px}
+.editor select:disabled{opacity:1;background:none;cursor:default}
+</style>
+<body><main><header><h1>Календарь услуг</h1><button data-a="legend">Легенда</button></header>
+<nav></nav><section id="grid"></section><button class="fab" data-a="new" aria-label="Создать заказ"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJhZGQiPgo8cGF0aCBpZD0iVmVjdG9yIiBkPSJNMTkgMTNIMTNWMTlIMTFWMTNINVYxMUgxMVY1SDEzVjExSDE5VjEzWiIgZmlsbD0id2hpdGUiLz4KPC9nPgo8L3N2Zz4K" width="24" height="24" alt=""></button>
+<div id="toast" role="status" hidden></div><dialog></dialog></main>
+<script type="module">
+const $=q=>document.querySelector(q), grid=$('#grid'),modal=$('dialog'),today='2026-12-18'
+const date=d=>new Date(d+'T12:00:00'), move=(d,n)=>{let a=date(d);a.setDate(a.getDate()+n);return [a.getFullYear(),pad(a.getMonth()+1),pad(a.getDate())].join('-')},pad=x=>String(x).padStart(2,'0')
+const fmt=(d,opts={day:'numeric',month:'long'})=>date(d).toLocaleDateString('ru',opts),time=m=>pad(Math.floor(m/60))+':'+pad(m%60),money=x=>x.toLocaleString('ru')+' ₽'
+const resources=['Кабинет 1','Кабинет 2','Анна Волкова','Массажный стол','Сауна','Мария Лукина','Аппарат для ухода','Зал № 2','Велосипеды'],types=[1,1,2,3,1,2,3,1,3],guests=['Ирина Орлова','Олег Белов','Елена Сова','Антон Котов']
+const services=['Массаж','Пилинг','Уход','Аренда','Прокат'],prices=[2500,1800,1500,2000,500],names=['Все','Места','Сотрудники','Оборудование']
+const stateNames=['Обычная запись','С перерывом','Продажи закрыты','Закрыто и есть перерыв','Овербукинг','Овербукинг и перерыв','Закрыто и превышен лимит','Оба конфликта и перерыв','Короткая услуга','Несколько заказов','Параллельные записи','Нажатие']
+let day=today,hours=false,filter=0,saved=JSON.parse(localStorage.getItem('tlServiceDemo1')||'[]')
+let demo=[]
+function example(r,d,h,s,flags=0,guest=0,len=60){
+ demo.push({id:386820+demo.length,rs:[r],d:move(today,d),m:h*60,s,flags,guest,len})
+}
+example(0,0,15,0,1);example(0,0,16.5,1,0,2);example(0,0,18,2,0,1,30)
+example(0,1,9,1,0,0);example(1,1,11,0,2,1);example(1,0,16,2,0,1,30)
+example(2,0,15,0,3);example(3,0,17,0,5,1);example(4,0,16,3,4,2)
+example(5,1,10,2,6,3);example(6,2,11,2,7,2)
+example(8,0,15,4,0,3);example(8,0,15,4,0,2)
+const records=()=>[...demo.filter(x=>!saved.some(y=>y.id===x.id)),...saved.filter(x=>!x.cancelled)],list=(r,d)=>records().filter(o=>o.d===d&&o.rs.includes(r)).sort((a,b)=>a.m-b.m)
+const wk=d=>[0,6].includes(date(d).getDay())
+function base(r,d,h){
+ if(r===7||r===1&&d===move(today,2)||h!=null&&(h<8||h>=20||r===1&&d===today&&h>=17))return 'off'
+ if(r===4&&d===move(today,1)||r===1&&d===move(today,1)&&h>=11)return 'shut'
+ return wk(d)?'wk':'free'
+}
+const end=o=>o.m+o.len+(o.flags&1?15:0),range=o=>time(o.m)+'–'+time(o.m+o.len)
+const btn=(a,t,c='')=>`<button class="${c}" data-a="${a}">${t}</button>`
+function card(o,narrow=false){
+ let f=o.flags,short=hours&&o.len===30,price=money(prices[o.s]),person=guests[o.guest]
+ let content=short?`<strong>${services[o.s]} · ${price}</strong><span>${person} · 30 мин</span><span>${range(o)}</span>`:
+ `<strong>${services[o.s]}</strong>${hours?'<span>'+(narrow?person.split(' ')[1]:person)+'</span>':''}<span>${narrow?time(o.m):range(o)}${hours?' · '+o.len+' мин':''}</span><b>${price}</b>`
+ if(f&2)content+='<span class="warn">Закрыто</span>'
+ if(f&4)content+='<span class="tag">Овербукинг</span>'
+ if(f&1&&!hours)content+='<span class="pause">Пауза 15 мин</span>'
+ return btn('order:'+o.id,content,'card '+(f&2?'closed':f&4?'over':'')+(short||narrow?' compact':''))
+}
+function seg(opts,v,key){return '<div class="seg '+(key==='filter'?'resources':'')+'">'+opts.map((l,i)=>`<button aria-pressed="${v===i}" data-a="${key}:${i}">${l}</button>`).join('')+'</div>'}
+function render(focus){
+ let days=[day,move(day,1),move(day,2)],rs=resources.map((_,i)=>i).filter(i=>!filter||types[i]===filter)
+ let title=hours?(day===today?'Сегодня, ':'')+fmt(day): (day.slice(0,7)===days[2].slice(0,7)?date(day).getDate():fmt(day))+'–'+fmt(days[2])+' '+days[2].slice(0,4)
+ $('nav').innerHTML=seg(['Дни','Часы'],+hours,'mode')+'<div class="date">'+btn('prev','‹','arr')+btn('date',title)+btn('next','›','arr')+'</div>'+seg(names,filter,'filter')
+ let head=x=>'<div class="cell head">'+x+'</div>',html=''
+ if(!hours){
+ html='<div class="table">'+head(['Ресурсы',...names.slice(1)][filter])+days.map(d=>`<div class="cell head ${wk(d)?'wk':''}">${['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][date(d).getDay()]}, ${date(d).getDate()}</div>`).join('')
+ for(let r of rs){
+ html+=`<div class="cell label">${resources[r]}${r===7?'<small>Деактивирован</small>':''}</div>`
+ for(let d of days){
+ let os=list(r,d),o=os.find(a=>a.id===focus)||os[0]
+ if(!os.some(a=>a.id===focus)&&os.some(a=>a.created))o=os.filter(a=>a.created).sort((a,b)=>b.id-a.id)[0]
+ let rest=os.length-1
+ html+=`<div id="r${r}d${d}" class="cell ${o?.flags&2?'shut':base(r,d)}">${o?card(o):''}${rest>0?btn('more:'+os.filter(a=>a!==o).map(a=>a.id).join(','),'+'+rest+' '+(rest===1?'заказ':rest<5?'заказа':'заказов'),'more'):''}</div>`
+ }}
+ }else{
+ html=`<div class="table hours" style="grid-template-columns:56px repeat(${rs.length},max(148px,calc((100% - 56px)/2)))">`+head('Время')+rs.map(r=>head(resources[r]+(r===7?'<small>Деактивирован</small>':''))).join('')
+ for(let h=0;h<24;h++){
+ let now=day===today&&h===14
+ html+='<div class="cell label">'+time(h*60)+(now?'<span class="now">14:35</span>':'')+'</div>'
+ for(let r of rs){
+ let os=list(r,day).filter(o=>Math.floor(o.m/60)===h)
+ html+=`<div id="r${r}h${h}" class="cell ${os.some(o=>o.flags&2)?'shut':base(r,day,h)}">`
+ for(let m of new Set(os.map(o=>o.m))){
+ let group=os.filter(o=>o.m===m),o=group[0]
+ html+=`<div class="slot" style="position:absolute;left:3px;right:3px;top:${m%60*2}px;height:${o.len*2-2}px">${group.map(x=>card(x,group.length>1)).join('')}${o.flags&1?'<div class="rest">Перерыв 15 мин</div>':''}</div>`
+ }
+ html+=(now?'<div class="now"></div>':'')+'</div>'
+ }}
+ }
+ grid.innerHTML=html+'</div>';grid.scrollLeft=0;grid.scrollTop=hours?(day===today?14:8)*120:0
+ if(focus)highlight(grid.querySelector('[data-a="order:'+focus+'"]'))
+}
+function highlight(el){if(!el)return;el.scrollIntoView({block:'center',inline:'center'});el.classList.add('highlight');setTimeout(()=>el.classList.remove('highlight'),1800)}
+function sheet(title,body){modal.innerHTML='<div class="sheet">'+btn('close','×','close')+'<h2>'+title+'</h2>'+body+'</div>';if(!modal.open)modal.showModal();modal.scrollTop=0}
+function row(title,value,action='',icon=''){let c=icon+'<div><small>'+title+'</small>'+value+'</div>';return action?btn(action,c+' ›','row'):'<div class="row">'+c+'</div>'}
+const fullNames=['Орлова Ирина Андреевна','Белов Олег Сергеевич','Сова Елена Игоревна','Котов Антон Павлович']
+const orderNumber=o=>o.order??(o.id===386823?386820:o.id)
+const serviceDate=o=>fmt(o.d,{day:'numeric',month:'long',year:'numeric'}).replace(/ г\.$/,'')+' · '+range(o)
+function orderScreen(title,body,back='close'){
+ modal.innerHTML='<div class="order-screen"><header><button aria-label="Назад" data-a="'+back+'">‹</button><h1>'+title+'</h1></header><div class="order-body">'+body+'</div></div>'
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+}
+function details(o){
+ const number=orderNumber(o)
+ const items=records().filter(x=>orderNumber(x)===number)
+ const total=items.reduce((sum,x)=>sum+prices[x.s],0)
+ const links=items.map(x=>btn('service:'+x.id,'<span>'+services[x.s]+'<small>'+serviceDate(x)+'</small></span><b>›</b>','row service-link')).join('')
+ orderScreen('Детали заказа',
+ '<div class="summary"><h2>'+(number===386820?'Спа-программа':items.length>1?'Услуги · '+items.length:services[o.s])+'</h2><span>№ '+number+'</span><span class="confirmed">Подтверждён</span></div>'+
+ '<h3>Услуги</h3>'+links+
+ '<div class="payment"><strong>Общая стоимость</strong><strong>'+money(total)+'</strong><span>Внесено предоплаты</span><span>'+money(number===386820?1000:0)+'</span></div>'+
+ row('Заказчик',fullNames[o.guest],'guest:'+o.id)+row('Источник',o.created?'Мобильное приложение':'Модуль бронирования')+
+ row('Дата создания',o.created||'15 декабря 2026, 12:48')+btn('manage:'+o.id,'Редактировать заказ','primary'))
+}
+const assigned={
+  386820:[0,2,3],386821:[0,5,'Косметологическое кресло'],386822:[0,5,'Косметологическое кресло'],
+  386823:[0,2,'Косметологическое кресло']
+ }
+function resourceIds(o){return (!o.edited&&assigned[o.id])||o.rs}
+function serviceDetails(o){
+ const fields=resourceIds(o).map(r=>row(['','Помещение','Специалист','Оборудование'][types[r]||3],resources[r]||r)).join('')
+ orderScreen('Карточка услуги',
+ '<div class="summary"><strong>'+money(prices[o.s])+'</strong><h2>'+services[o.s]+'</h2>'+serviceDate(o)+'<small>'+o.len+' мин</small></div>'+
+ (o.flags&1?'<div class="hint">Перерыв 15 мин · до '+time(end(o))+'</div>':'')+
+ (o.flags&6?'<p class="warn">'+stateNames[o.flags&6]+'</p>':'')+
+ '<h3>Ресурсы</h3>'+fields+btn('move:'+o.id,'Перенести услугу','add')+btn('cancel-item:'+o.id,'Отменить услугу','link warn')+btn('order:'+o.id,'К заказу № '+orderNumber(o),'primary'),'order:'+o.id)
+}
+function legend(){
+ modal.innerHTML=`
+ <div class="legend">
+   <header><button data-a="close" aria-label="Закрыть">×</button><h1>Обозначения</h1></header>
+   <h2>Ячейки</h2>
+   <ul>
+     <li>Доступно</li>
+     <li style="--sample:#edf6ff">Выходной день</li>
+     <li style="--sample:#ebeff4">Нет рабочего времени</li>
+     <li class="striped">Продажи закрыты</li>
+     <li style="--sample:#ebeff4">Ресурс деактивирован</li>
+   </ul>
+   <h2>Записи</h2>
+   <ul>
+     <li style="--sample:#cfe3ff">Заказ</li>
+     <li style="--sample:#e3ecfb">Перерыв после услуги</li>
+     <li style="--sample:#ffd19d">Превышен лимит заказов</li>
+     <li style="--sample:#ffcfcd">Заказ при закрытой продаже</li>
+   </ul>
+   <button class="primary" data-a="close">Понятно</button>
+ </div>`
+ modal.showModal()
+ modal.scrollTop=0
+}
+function select(label,id,items,val){return '<label>'+label+'<select id="'+id+'">'+items.map(([i,v])=>'<option value="'+i+'" '+(i===val?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'}
+const pairs=a=>a.map((v,i)=>[i,v])
+let cart=[],customer=0
+const totalOf=items=>money(items.reduce((sum,x)=>sum+prices[x.s],0))
+const action=(id,label,style='link')=>`<button type="button" class="${style}" data-a="${id}">${label}</button>`
+let editing=null
+const amount=items=>items.reduce((sum,x)=>sum+prices[x.s],0)
+const sameSlot=(a,b)=>a&&b&&a.s===b.s&&a.m===b.m&&a.d===b.d&&a.rs.join()===b.rs.join()
+function manage(o,subaction){
+ const number=orderNumber(o)
+ const before=records().filter(x=>orderNumber(x)===number)
+ editing={number,before,entry:o,guest:o.guest}
+ cart=before.slice()
+ customer=o.guest
+ const i=cart.indexOf(o)
+ if(subaction==='move')editItem(i)
+ else if(subaction==='cancel')confirmRemoval(i)
+ else review()
+}
+function confirmRemoval(i){
+ const item=cart[i],remaining=cart.filter(x=>x!==item)
+ sheet(remaining.length?'Отменить услугу?':'Отменить весь заказ?',
+ '<div class="hint"><b>'+services[item.s]+'</b><br>'+serviceDate(item)+'<br>'+money(prices[item.s])+'</div>'+
+ (remaining.length?'Остальные услуги сохранятся.':'Это последняя услуга заказа № '+editing.number+'. После сохранения заказ исчезнет из календаря.')+
+ '<div class="total">Новая стоимость<b>'+totalOf(remaining)+'</b></div>'+
+ action('drop:'+i,remaining.length?'Отменить услугу':'Отменить заказ','primary danger')+action('review','Оставить без изменений','add'))
+}
+function changes(){
+ const removed=editing.before.filter(x=>!cart.some(c=>c.id===x.id))
+ const modified=cart.filter(x=>!sameSlot(x,editing.before.find(b=>b.id===x.id)))
+ return {removed,modified,dirty:!!(removed.length||modified.length||editing.guest!==customer)}
+}
+function leaveEdit(){
+ if(changes().dirty)sheet('Выйти без сохранения?','Изменения не попадут в календарь.'+action('review','Продолжить редактирование','primary')+action('discard','Выйти без сохранения','add'))
+ else discard()
+}
+function discard(){
+ const entry=editing.entry
+ editing=null
+ details(entry)
+}
+function commitEdit(){
+ const {number,before,entry}=editing,{modified,removed}=changes()
+ const current=records().filter(x=>orderNumber(x)===number)
+ if(JSON.stringify(current)!==JSON.stringify(before)){
+  editing=null;modal.close();render();notify('Заказ изменён. Откройте его заново.');return
+ }
+ const bad=modified.find(x=>!available(x,cart.filter(c=>c!==x)))
+ if(bad){review('Время для услуги «'+services[bad.s]+'» уже занято. Выберите другой интервал.');modal.scrollTop=modal.scrollHeight;return}
+ let next=Math.max(387000,...saved.map(x=>x.id))
+ const items=cart.map(x=>({...x,id:x.id??++next,order:number,guest:customer,created:entry.created,edited:!!x.edited||modified.includes(x)}))
+ const updated=[...saved.filter(x=>x.cancelled||orderNumber(x)!==number),...items,...removed.map(x=>({...x,order:number,cancelled:true}))]
+ localStorage.setItem('tlServiceDemo1',JSON.stringify(updated))
+ saved=updated;editing=null;modal.close()
+ const focus=items[cart.indexOf(modified[0])]||items[0]
+ if(focus){if(modified.length||!hours&&![day,move(day,1),move(day,2)].includes(focus.d)||hours&&day!==focus.d)day=focus.d;filter=0}
+ render(focus?.id)
+ notify('Заказ № '+number+(items.length?' обновлён · '+totalOf(items):' отменён'))
+}
+modal.addEventListener('cancel',e=>{if(editing){e.preventDefault();leaveEdit()}})
+modal.addEventListener('close',()=>{if(!modal.open)editing=null})
+
+function newOrder(){
+ editing=null
+ cart=[];customer=0;editItem(0)
+}
+function available(o,others){
+ if(!o.d||o.d<today||o.d>'2099-12-31'||o.m<480||o.d===today&&o.m<875||end(o)>1200)return false
+ return o.rs.every(r=>{
+  const busy=list(r,o.d).filter(x=>!editing||orderNumber(x)!==editing.number).concat(others.filter(x=>x.d===o.d&&x.rs.includes(r)))
+  for(let t=o.m;t<end(o);t+=15){
+   if(['off','shut'].includes(base(r,o.d,Math.floor(t/60))))return false
+   if(busy.filter(x=>x.m<=t&&t<end(x)).length>=(r===8?2:1))return false
+  }
+  return true
+ })
+}
+function editItem(index){
+ const initial=cart[index],others=cart.filter((_,i)=>i!==index)
+ const first=!editing&&!cart.length
+ const d=initial?.d||cart.at(-1)?.d||(day<today?today:day)
+ modal.innerHTML='<header>'+action(first?'close':'review','‹','arr')+'<h1>'+(first?'Новый заказ':initial?(editing&&initial.id?'Перенести услугу':'Изменить услугу'):'Добавить услугу')+'</h1></header>'+
+ '<form class="sheet editor">'+select('Услуга','service',pairs(services),initial?.s??0)+
+ '<label>Дата<input type="date" id="start" min="'+today+'" max="2099-12-31" required value="'+d+'"></label><div id="times"></div><div id="choices"></div>'+
+ '<div id="cost"></div><button class="primary" type="submit">'+(initial?(editing?'Применить':'Сохранить изменения'):'Добавить в заказ')+'</button></form>'
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+ if(editing&&initial?.id){
+  $('#service').disabled=true
+  $('#cost').before(Object.assign(document.createElement('small'),{textContent:'Было · '+serviceDate(initial)}))
+ }
+ function update(change,starting=false){
+  const s=+$('#service').value,d=$('#start').value,len=s===2?30:60,flags=s===0?1:0
+  if(change){
+   const groups=s===3?[['Помещение',[4]]]:s===4?[['Оборудование',[8]]]:[['Помещение',[0,1]],['Специалист',[2,5]],['Оборудование',s===0?[3]:[6]]]
+   $('#choices').innerHTML=groups.map(([name,ids],i)=>select(name,'res'+i,ids.map(r=>[r,resources[r]]),starting&&initial?resourceIds(initial).find(r=>ids.includes(r))??ids[0]:ids[0])).join('')
+  }
+  const rs=[...document.querySelectorAll('#choices select')].map(c=>+c.value),o={s,d,len,flags,rs}
+  const prior=starting?initial?.m:+$('#time').value,slots=[]
+  for(let m=480;m+len<=1200;m+=15)if(available({...o,m},others))slots.push([m,time(m)+'–'+time(m+len)])
+  const chosen=slots.find(([m])=>m===prior)?.[0]??slots.find(([m])=>m===(d===today?1080:600))?.[0]??slots[0]?.[0]
+  $('#times').innerHTML=select('Время','time',slots.length?slots:[[-1,'Нет свободного времени']],chosen)
+  const hint=!slots.length?'<p class="warn">Нет свободного времени. Измените дату или ресурсы.</p>':(prior>0&&chosen!==prior?'<p class="warn">Прежнее время недоступно. Проверьте новый интервал.</p>':'')+(flags?'<p>Перерыв до '+time(chosen+75)+'</p>':'')
+  $('#cost').innerHTML=hint+'<div class="payment"><span>Стоимость услуги</span><strong>'+money(prices[s])+'</strong><b>Итого за заказ</b><b>'+totalOf([...others,o])+'</b></div>'
+  $('form .primary').disabled=!slots.length
+  return slots.length?{...o,m:chosen}:null
+ }
+ update(true,true)
+ $('form').onchange=e=>update(e.target.id==='service')
+ $('form').onsubmit=e=>{
+  e.preventDefault()
+  const item=update(false)
+  if(!item)return
+  if(initial?.id){item.id=initial.id;item.edited=true}
+  cart[index]=item;review()
+ }
+}
+function review(error=''){
+ const previous=o=>editing?.before.find(b=>b.id===o.id)
+ const status=o=>!editing?'':!previous(o)?'Добавлена':sameSlot(o,previous(o))?'':'Перенесена'
+ const removed=editing?changes().removed:[]
+ const cancelled=removed.map(o=>'<article class="item cancelled"><b>'+services[o.s]+' · Отмена</b><small>'+serviceDate(o)+'</small>'+action('undo:'+o.id,'Восстановить')+'</article>').join('')
+ const lines=cart.map((o,i)=>`<article class="item"><div><b>${services[o.s]}</b><b>${money(prices[o.s])}</b></div>
+ ${status(o)?'<small class="status">'+status(o)+(previous(o)?' · было '+serviceDate(previous(o)):'')+'</small>':''}
+ <p>${serviceDate(o)}</p><small>${resourceIds(o).map(r=>resources[r]||r).join(' · ')}</small>
+ ${o.flags?'<small>Перерыв до '+time(end(o))+'</small>':''}
+ <div>${action('edit:'+i,editing&&o.id?'Перенести':'Изменить')}${editing&&o.id?action('cancel-draft:'+i,'Отменить услугу','link warn'):cart.length>1||editing?action('remove:'+i,'Удалить','link warn'):''}</div></article>`).join('')
+ modal.innerHTML='<header>'+action(editing?'leave':'edit:0','‹','arr')+'<h1>'+(editing?'Заказ № '+editing.number:'Новый заказ')+'</h1>'+action(editing?'leave':'close','Отмена','cancel')+'</header><form class="sheet review">'+
+ select('Заказчик','guest',pairs(guests),customer)+'<h3>Услуги · '+cart.length+'</h3>'+lines+cancelled+action('add','+ Добавить услугу','add')+
+ (editing?'<small>До изменений · '+totalOf(editing.before)+'</small>':'')+'<div class="total"><b>Итого</b><b>'+totalOf(cart)+'</b></div><div class="warn" role="alert">'+error+'</div><button class="primary">'+(editing?cart.length?'Сохранить изменения':'Подтвердить отмену заказа':'Создать заказ')+'</button></form>'
+ modal.scrollTop=0
+ const ready=()=>{$('form .primary').disabled=!!editing&&!changes().dirty}
+ ready()
+ $('#guest').onchange=e=>{customer=+e.target.value;ready()}
+ $('form').onsubmit=e=>{
+  e.preventDefault()
+  saved=JSON.parse(localStorage.getItem('tlServiceDemo1')||'[]')
+  if(editing){commitEdit();return}
+  const bad=cart.findIndex((o,i)=>!available(o,cart.slice(0,i)))
+  if(bad!==-1){review('Время для услуги «'+services[cart[bad].s]+'» уже занято. Измените запись.');modal.scrollTop=modal.scrollHeight;return}
+  const order=Math.max(387000,...saved.map(x=>x.id))+1
+  const items=cart.map((o,i)=>({...o,id:order+i,order,guest:customer,created:'18 декабря 2026, 14:35'}))
+  saved.push(...items)
+  localStorage.setItem('tlServiceDemo1',JSON.stringify(saved))
+  const first=items.sort((a,b)=>a.d.localeCompare(b.d)||a.m-b.m)[0]
+  modal.close();day=first.d;filter=0;render(first.id);notify('Заказ № '+order+' создан · '+totalOf(items))
+ }
+}
+let timer
+function notify(t){clearTimeout(timer);$('#toast').textContent=t;$('#toast').hidden=false;timer=setTimeout(()=>$('#toast').hidden=true,2600)}
+document.addEventListener('click',e=>{
+ let button=e.target.closest('[data-a]');if(!button)return
+ let [a,v]=button.dataset.a.split(':'),i=+v,o=records().find(x=>x.id===i)
+ switch(a){
+ case 'close':if(editing&&modal.querySelector('[data-a^="drop:"]')){review();return}modal.close();return
+ case 'legend':legend();return
+ case 'mode':hours=!!i;break
+ case 'filter':filter=i;break
+ case 'prev':case 'next':day=move(day,(a==='prev'?-1:1)*(hours?1:3));break
+ case 'date':sheet('Выбор даты','<label>Дата<input type="date" id="pick" min="2000-01-01" max="2099-12-31" value="'+day+'"></label>'+btn('today','Сегодня, 18 декабря','link')+btn('apply','Показать','primary'));return
+ case 'today':case 'apply':if(a==='apply'&&(!$('#pick').value||!$('#pick').reportValidity()))return;day=a==='today'?today:$('#pick').value;modal.close();break
+ case 'new':newOrder();return
+ case 'review':review();return
+ case 'add':editItem(cart.length);return
+ case 'edit':editItem(i);return
+ case 'manage':manage(o);return
+ case 'move':manage(o,'move');return
+ case 'cancel-item':manage(o,'cancel');return
+ case 'cancel-draft':confirmRemoval(i);return
+ case 'drop':cart.splice(i,1);review();return
+ case 'undo':cart.push(editing.before.find(x=>x.id===i));review();return
+ case 'leave':leaveEdit();return
+ case 'discard':discard();return
+ case 'remove':if(editing||cart.length>1){cart.splice(i,1);review()}return
+ case 'order':details(o);return
+ case 'service':serviceDetails(o);return
+ case 'guest':sheet('Заказчик',row('ФИО',fullNames[o.guest])+row('Телефон','+7 900 000-00-0'+o.guest,'phone:'+i)+row('Электронная почта','<a href="mailto:guest'+o.guest+'@example.com">guest'+o.guest+'@example.com</a>')+btn('order:'+i,'К заказу','link'));return
+ case 'phone':sheet('Способ связи',['tel:','sms:'].map((s,j)=>'<a class="row" href="'+s+'+7900000000'+o.guest+'">'+(j?'Отправить SMS':'Позвонить')+'</a>').join('')+btn('guest:'+i,'К заказчику','link'));return
+ case 'more':sheet('Другие заказы',v.split(',').map(id=>records().find(x=>x.id==id)).map(x=>row(services[x.s]+' · '+money(prices[x.s]),range(x)+' · '+x.len+' мин<br>'+guests[x.guest],'order:'+x.id)).join(''));return
+ default:return
+ }
+ render()
+})
+render()
+</script></body></html>

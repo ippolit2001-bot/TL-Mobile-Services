@@ -8,4 +8,5 @@ await mkdir(dist, {recursive:true});
 for (const name of ['index.html','styles.css','app.js','model.js','.nojekyll','assets']) {
   await cp(new URL(name,root), new URL(name,dist), {recursive:true});
 }
+await cp(new URL('service-calendar.html', root), new URL('service-calendar/index.html', dist));
 console.log(`Static site ready: ${fileURLToPath(dist)}`);

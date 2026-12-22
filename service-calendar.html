@@ -102,6 +102,32 @@ dialog:has(form) header{position:sticky;top:0;z-index:2;padding-left:4px;gap:2px
 .cancelled b{color:#982720}
 .item .status{color:#1745bd;font-weight:600;margin-top:8px}
 .editor select:disabled{opacity:1;background:none;cursor:default}
+
+@font-face{font-family:Roboto;src:url("../assets/Roboto.ttf") format("truetype"),url("assets/Roboto.ttf") format("truetype");font-weight:100 900;font-display:swap}
+.card{background:#cfe3ff;min-height:81px;padding:5px 4px;gap:3px}
+.card strong,.card b,.payment strong,.primary{font-weight:500}
+.over{background:#ffd19d}.closed{background:#ffcfcd}
+.head.wk,.weekend{color:#1759bf}.head.off,.label.off{color:#65758a}
+.shut{background:repeating-linear-gradient(135deg,#ebeff4 0 6px,#cdd5df 6px 7px)}
+.partial{background:linear-gradient(white 50%,transparent 50%),repeating-linear-gradient(135deg,#ebeff4 0 6px,#cdd5df 6px 7px)}
+.slot .card{padding:9px 6px;font-size:14px;gap:5px;min-width:0}
+.slot .card strong{font-size:15px}.slot .card span{font-size:12px}
+.slot .compact,.stack .card{padding:3px;gap:1px;font-size:12px;min-height:0}
+.slot .compact strong,.stack strong{font-size:12px}
+.slot .compact span,.stack span{font-size:11px}
+.stack{display:grid;gap:3px}
+.confirmed.inactive{background:#dde3ec;color:#53627b}
+.sheet:has(.close):before{content:"";display:block;width:40px;height:4px;background:#ccd6e3;border-radius:4px;margin:-9px auto 14px}
+.choice{background:#eaf3ff;border-radius:10px;padding:14px;display:block;margin-top:10px;width:100%;text-align:center;font-size:16px}
+.extra{text-align:left;font-size:15px;padding-right:36px;position:relative}
+.extra:after,#toast button:after{content:"›";position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:24px}
+.extra b{float:right;font-weight:500}.extra small{font-size:13px}
+#toast button{color:white;text-align:left;padding-right:27px}#toast small{color:white;margin-top:4px;font-size:13px}
+.month{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;align-items:center;gap:8px 0;margin:20px 0}
+.month button{width:38px;height:38px;justify-self:center;border-radius:50%}
+.month .today{background:#e1eeff}.month .picked{background:#1d44ce;color:white}
+.month+.link{margin-bottom:auto}.monthTitle{display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:500}
+.monthTitle button{width:40px;font-size:28px}
 </style>
 <body><main><header><h1>Календарь услуг</h1><button data-a="legend">Легенда</button></header>
 <nav></nav><section id="grid"></section><button class="fab" data-a="new" aria-label="Создать заказ"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJhZGQiPgo8cGF0aCBpZD0iVmVjdG9yIiBkPSJNMTkgMTNIMTNWMTlIMTFWMTNINVYxMUgxMVY1SDEzVjExSDE5VjEzWiIgZmlsbD0id2hpdGUiLz4KPC9nPgo8L3N2Zz4K" width="24" height="24" alt=""></button>
@@ -116,58 +142,75 @@ const stateNames=['Обычная запись','С перерывом','Про�
 let day=today,hours=false,filter=0,saved=JSON.parse(localStorage.getItem('tlServiceDemo1')||'[]')
 let demo=[]
 function example(r,d,h,s,flags=0,guest=0,len=60){
- demo.push({id:386820+demo.length,rs:[r],d:move(today,d),m:h*60,s,flags,guest,len})
+ demo.push({id:386820+demo.length,rs:r,d:move(today,d),m:h*60,s,flags,guest,len})
 }
-example(0,0,15,0,1);example(0,0,16.5,1,0,2);example(0,0,18,2,0,1,30)
-example(0,1,9,1,0,0);example(1,1,11,0,2,1);example(1,0,16,2,0,1,30)
-example(2,0,15,0,3);example(3,0,17,0,5,1);example(4,0,16,3,4,2)
-example(5,1,10,2,6,3);example(6,2,11,2,7,2)
-example(8,0,15,4,0,3);example(8,0,15,4,0,2)
+
+example([0,2,3],0,15,0,1)
+example([0,5,6],0,17.25,1,0,2)
+example([0,5,6],0,18.5,2,0,1,30)
+example([0,2,6],1,9,1)
+example([1,2,3],1,11,0,2,1)
+example([1,5,6],0,14,2,0,1,120)
+example([1,5,6],0,16,2,3,2,60)
+example([0,2,3],1,15,0,5,1,120)
+example([4],0,16,3,4,2)
+example([1,5,6],1,11,2,6,3)
+example([0,5,6],2,11,2,7,2)
+example([4],0,16,3,4,3)
+example([4],2,12,3,0,2,120)
+example([0,2,3],2,15,0,1,0,120)
+example([4],3,10,3,0,1,180)
+const cost=o=>prices[o.s]*o.len/(o.s===2?30:60)
+const countLabel=n=>n+' '+(n%100>=11&&n%100<=14?'заказов':n%10===1?'заказ':[2,3,4].includes(n%10)?'заказа':'заказов')
 const records=()=>[...demo.filter(x=>!saved.some(y=>y.id===x.id)),...saved.filter(x=>!x.cancelled)],list=(r,d)=>records().filter(o=>o.d===d&&o.rs.includes(r)).sort((a,b)=>a.m-b.m)
 const wk=d=>[0,6].includes(date(d).getDay())
 function base(r,d,h){
- if(r===7||r===1&&d===move(today,2)||h!=null&&(h<8||h>=20||r===1&&d===today&&h>=17))return 'off'
- if(r===4&&d===move(today,1)||r===1&&d===move(today,1)&&h>=11)return 'shut'
+ if(r===7||r===1&&d===move(today,2)||h!=null&&(h<8||h>=20||r===1&&d===today&&h>=18))return 'off'
+ if(r===1&&d===today&&h>=16||r===4&&d===move(today,1)||r===1&&d===move(today,1)&&h>=11)return 'shut'
  return wk(d)?'wk':'free'
 }
 const end=o=>o.m+o.len+(o.flags&1?15:0),range=o=>time(o.m)+'–'+time(o.m+o.len)
 const btn=(a,t,c='')=>`<button class="${c}" data-a="${a}">${t}</button>`
 function card(o,narrow=false){
- let f=o.flags,short=hours&&o.len===30,price=money(prices[o.s]),person=guests[o.guest]
- let content=short?`<strong>${services[o.s]} · ${price}</strong><span>${person} · 30 мин</span><span>${range(o)}</span>`:
- `<strong>${services[o.s]}</strong>${hours?'<span>'+(narrow?person.split(' ')[1]:person)+'</span>':''}<span>${narrow?time(o.m):range(o)}${hours?' · '+o.len+' мин':''}</span><b>${price}</b>`
+ const f=o.flags,compact=narrow||hours&&o.len<=30
+ let content='<strong>'+services[o.s]+'</strong><span>'+range(o)+(hours?' · '+o.len+' мин':'')+'</span><b>'+money(cost(o))+'</b>'
+ if(!narrow){
  if(f&2)content+='<span class="warn">Закрыто</span>'
  if(f&4)content+='<span class="tag">Овербукинг</span>'
  if(f&1&&!hours)content+='<span class="pause">Пауза 15 мин</span>'
- return btn('order:'+o.id,content,'card '+(f&2?'closed':f&4?'over':'')+(short||narrow?' compact':''))
+ }
+ return btn('order:'+o.id,content,'card '+(f&2?'closed':f&4?'over':'')+(compact?' compact':''))
 }
 function seg(opts,v,key){return '<div class="seg '+(key==='filter'?'resources':'')+'">'+opts.map((l,i)=>`<button aria-pressed="${v===i}" data-a="${key}:${i}">${l}</button>`).join('')+'</div>'}
 function render(focus){
- let days=[day,move(day,1),move(day,2)],rs=resources.map((_,i)=>i).filter(i=>!filter||types[i]===filter)
- let title=hours?(day===today?'Сегодня, ':'')+fmt(day): (day.slice(0,7)===days[2].slice(0,7)?date(day).getDate():fmt(day))+'–'+fmt(days[2])+' '+days[2].slice(0,4)
+ let days=[day,move(day,1),move(day,2)],rs=[0,2,3,1,4,7,5,6,8].filter(i=>(!filter||types[i]===filter)&&(i!==8||days.slice(0,hours?1:3).some(d=>list(i,d).length)))
+ let title=hours?(day===today?'Сегодня, ':'')+fmt(day)+(day===today?'':' '+day.slice(0,4)): (day.slice(0,7)===days[2].slice(0,7)?date(day).getDate():fmt(day))+'–'+fmt(days[2])+' '+days[2].slice(0,4)
  $('nav').innerHTML=seg(['Дни','Часы'],+hours,'mode')+'<div class="date">'+btn('prev','‹','arr')+btn('date',title)+btn('next','›','arr')+'</div>'+seg(names,filter,'filter')
- let head=x=>'<div class="cell head">'+x+'</div>',html=''
+ let head=(x,off=false)=>'<div class="cell head '+(off?'off':'')+'">'+x+'</div>',html=''
  if(!hours){
- html='<div class="table">'+head(['Ресурсы',...names.slice(1)][filter])+days.map(d=>`<div class="cell head ${wk(d)?'wk':''}">${['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][date(d).getDay()]}, ${date(d).getDate()}</div>`).join('')
+ html='<div class="table">'+head(['Ресурсы','Места','Сотрудники','Инвентарь'][filter])+days.map(d=>`<div class="cell head ${wk(d)?'wk':''}">${['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][date(d).getDay()]}, ${date(d).getDate()}</div>`).join('')
  for(let r of rs){
- html+=`<div class="cell label">${resources[r]}${r===7?'<small>Деактивирован</small>':''}</div>`
+ html+=`<div class="cell label ${r===7?"off":""}">${resources[r]}${r===7?'<small>Деактивирован</small>':''}</div>`
  for(let d of days){
  let os=list(r,d),o=os.find(a=>a.id===focus)||os[0]
  if(!os.some(a=>a.id===focus)&&os.some(a=>a.created))o=os.filter(a=>a.created).sort((a,b)=>b.id-a.id)[0]
- let rest=os.length-1
- html+=`<div id="r${r}d${d}" class="cell ${o?.flags&2?'shut':base(r,d)}">${o?card(o):''}${rest>0?btn('more:'+os.filter(a=>a!==o).map(a=>a.id).join(','),'+'+rest+' '+(rest===1?'заказ':rest<5?'заказа':'заказов'),'more'):''}</div>`
+ const visible=o&&r===4?os.filter(x=>x.m===o.m):o?[o]:[]
+ const rest=os.filter(x=>!visible.includes(x))
+ const bg=r===1&&(d===today||d===move(today,1))?'partial':o?.flags&2?'shut':base(r,d)
+ html+=`<div id="r${r}d${d}" class="cell ${bg}"><div class="${visible.length>1?'stack':''}">${visible.map(x=>card(x,visible.length>1)).join('')}</div>${rest.length?btn('more:'+rest.map(a=>a.id).join(',')+':'+r,'+'+countLabel(rest.length),'more'):''}</div>`
  }}
  }else{
- html=`<div class="table hours" style="grid-template-columns:56px repeat(${rs.length},max(148px,calc((100% - 56px)/2)))">`+head('Время')+rs.map(r=>head(resources[r]+(r===7?'<small>Деактивирован</small>':''))).join('')
+ html=`<div class="table hours" style="grid-template-columns:56px repeat(${rs.length},max(148px,calc((100% - 56px)/2)))">`+head('Время')+rs.map(r=>head(resources[r]+(r===7?'<small>Деактивирован</small>':''),r===7)).join('')
  for(let h=0;h<24;h++){
  let now=day===today&&h===14
  html+='<div class="cell label">'+time(h*60)+(now?'<span class="now">14:35</span>':'')+'</div>'
  for(let r of rs){
  let os=list(r,day).filter(o=>Math.floor(o.m/60)===h)
  html+=`<div id="r${r}h${h}" class="cell ${os.some(o=>o.flags&2)?'shut':base(r,day,h)}">`
- for(let m of new Set(os.map(o=>o.m))){
- let group=os.filter(o=>o.m===m),o=group[0]
- html+=`<div class="slot" style="position:absolute;left:3px;right:3px;top:${m%60*2}px;height:${o.len*2-2}px">${group.map(x=>card(x,group.length>1)).join('')}${o.flags&1?'<div class="rest">Перерыв 15 мин</div>':''}</div>`
+ for(const o of os){
+ const group=list(r,day).filter(x=>x.m<end(o)&&end(x)>o.m)
+ const w=100/group.length
+ html+=`<div class="slot" style="position:absolute;left:calc(${w*group.indexOf(o)}% + 2px);width:calc(${w}% - 4px);top:${o.m%60*2}px;height:${o.len*2-2}px">${card(o,group.length>1)}${o.flags&1?'<div class="rest">Перерыв 15 мин</div>':''}</div>`
  }
  html+=(now?'<div class="now"></div>':'')+'</div>'
  }}
@@ -188,28 +231,25 @@ function orderScreen(title,body,back='close'){
 }
 function details(o){
  const number=orderNumber(o)
- const items=records().filter(x=>orderNumber(x)===number)
- const total=items.reduce((sum,x)=>sum+prices[x.s],0)
+ const items=(o.cancelled?saved.filter(x=>x.cancelled):records()).filter(x=>orderNumber(x)===number)
+ const email=['irina','oleg','elena','anton'][o.guest]+'@example.com' 
+ const total=o.cancelled?0:items.reduce((sum,x)=>sum+cost(x),0)
  const links=items.map(x=>btn('service:'+x.id,'<span>'+services[x.s]+'<small>'+serviceDate(x)+'</small></span><b>›</b>','row service-link')).join('')
  orderScreen('Детали заказа',
- '<div class="summary"><h2>'+(number===386820?'Спа-программа':items.length>1?'Услуги · '+items.length:services[o.s])+'</h2><span>№ '+number+'</span><span class="confirmed">Подтверждён</span></div>'+
+ '<div class="summary"><h2>'+(number===386820?'Спа-программа':items.length>1?'Услуги · '+items.length:services[o.s])+'</h2><span>№ '+number+'</span><span class="confirmed '+(o.cancelled?'inactive">Отменен':'">Активный')+'</span></div>'+
  '<h3>Услуги</h3>'+links+
  '<div class="payment"><strong>Общая стоимость</strong><strong>'+money(total)+'</strong><span>Внесено предоплаты</span><span>'+money(number===386820?1000:0)+'</span></div>'+
- row('Заказчик',fullNames[o.guest],'guest:'+o.id)+row('Источник',o.created?'Мобильное приложение':'Модуль бронирования')+
- row('Дата создания',o.created||'15 декабря 2026, 12:48')+btn('manage:'+o.id,'Редактировать заказ','primary'))
+ row('Заказчик',fullNames[o.guest])+row('Телефон','+7 900 000-00-0'+o.guest,'phone:'+o.id)+row('Электронная почта','<a href="mailto:'+email+'">'+email+'</a>')+row('Источник',o.created?'Мобильное приложение':'Модуль бронирования')+
+ row('Дата создания',o.created||'15 декабря 2026, 12:48')+(o.cancelled?'':btn('manage:'+o.id,'Редактировать заказ','primary')))
 }
-const assigned={
-  386820:[0,2,3],386821:[0,5,'Косметологическое кресло'],386822:[0,5,'Косметологическое кресло'],
-  386823:[0,2,'Косметологическое кресло']
- }
-function resourceIds(o){return (!o.edited&&assigned[o.id])||o.rs}
+const resourceIds=o=>o.rs
 function serviceDetails(o){
  const fields=resourceIds(o).map(r=>row(['','Помещение','Специалист','Оборудование'][types[r]||3],resources[r]||r)).join('')
  orderScreen('Карточка услуги',
- '<div class="summary"><strong>'+money(prices[o.s])+'</strong><h2>'+services[o.s]+'</h2>'+serviceDate(o)+'<small>'+o.len+' мин</small></div>'+
+ '<div class="summary"><strong>'+money(cost(o))+'</strong><h2>'+services[o.s]+'</h2>'+serviceDate(o)+'<small>'+o.len+' мин</small></div>'+
  (o.flags&1?'<div class="hint">Перерыв 15 мин · до '+time(end(o))+'</div>':'')+
  (o.flags&6?'<p class="warn">'+stateNames[o.flags&6]+'</p>':'')+
- '<h3>Ресурсы</h3>'+fields+btn('move:'+o.id,'Перенести услугу','add')+btn('cancel-item:'+o.id,'Отменить услугу','link warn')+btn('order:'+o.id,'К заказу № '+orderNumber(o),'primary'),'order:'+o.id)
+ '<h3>Ресурсы</h3>'+fields+(o.cancelled?'':btn('move:'+o.id,'Перенести услугу','add')+btn('cancel-item:'+o.id,'Отменить услугу','link warn'))+btn('order:'+o.id,'К заказу № '+orderNumber(o),'primary'),'order:'+o.id)
 }
 function legend(){
  modal.innerHTML=`
@@ -238,11 +278,11 @@ function legend(){
 function select(label,id,items,val){return '<label>'+label+'<select id="'+id+'">'+items.map(([i,v])=>'<option value="'+i+'" '+(i===val?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'}
 const pairs=a=>a.map((v,i)=>[i,v])
 let cart=[],customer=0
-const totalOf=items=>money(items.reduce((sum,x)=>sum+prices[x.s],0))
+const totalOf=items=>money(items.reduce((sum,x)=>sum+cost(x),0))
 const action=(id,label,style='link')=>`<button type="button" class="${style}" data-a="${id}">${label}</button>`
 let editing=null
-const amount=items=>items.reduce((sum,x)=>sum+prices[x.s],0)
-const sameSlot=(a,b)=>a&&b&&a.s===b.s&&a.m===b.m&&a.d===b.d&&a.rs.join()===b.rs.join()
+const amount=items=>items.reduce((sum,x)=>sum+cost(x),0)
+const sameSlot=(a,b)=>a&&b&&a.len===b.len&&a.s===b.s&&a.m===b.m&&a.d===b.d&&a.rs.join()===b.rs.join()
 function manage(o,subaction){
  const number=orderNumber(o)
  const before=records().filter(x=>orderNumber(x)===number)
@@ -257,7 +297,7 @@ function manage(o,subaction){
 function confirmRemoval(i){
  const item=cart[i],remaining=cart.filter(x=>x!==item)
  sheet(remaining.length?'Отменить услугу?':'Отменить весь заказ?',
- '<div class="hint"><b>'+services[item.s]+'</b><br>'+serviceDate(item)+'<br>'+money(prices[item.s])+'</div>'+
+ '<div class="hint"><b>'+services[item.s]+'</b><br>'+serviceDate(item)+'<br>'+money(cost(item))+'</div>'+
  (remaining.length?'Остальные услуги сохранятся.':'Это последняя услуга заказа № '+editing.number+'. После сохранения заказ исчезнет из календаря.')+
  '<div class="total">Новая стоимость<b>'+totalOf(remaining)+'</b></div>'+
  action('drop:'+i,remaining.length?'Отменить услугу':'Отменить заказ','primary danger')+action('review','Оставить без изменений','add'))
@@ -292,7 +332,7 @@ function commitEdit(){
  const focus=items[cart.indexOf(modified[0])]||items[0]
  if(focus){if(modified.length||!hours&&![day,move(day,1),move(day,2)].includes(focus.d)||hours&&day!==focus.d)day=focus.d;filter=0}
  render(focus?.id)
- notify('Заказ № '+number+(items.length?' обновлён · '+totalOf(items):' отменён'))
+ notify('Заказ № '+number+(items.length?' обновлён · '+totalOf(items):' отменён'),focus||removed[0])
 }
 modal.addEventListener('cancel',e=>{if(editing){e.preventDefault();leaveEdit()}})
 modal.addEventListener('close',()=>{if(!modal.open)editing=null})
@@ -318,7 +358,7 @@ function editItem(index){
  const d=initial?.d||cart.at(-1)?.d||(day<today?today:day)
  modal.innerHTML='<header>'+action(first?'close':'review','‹','arr')+'<h1>'+(first?'Новый заказ':initial?(editing&&initial.id?'Перенести услугу':'Изменить услугу'):'Добавить услугу')+'</h1></header>'+
  '<form class="sheet editor">'+select('Услуга','service',pairs(services),initial?.s??0)+
- '<label>Дата<input type="date" id="start" min="'+today+'" max="2099-12-31" required value="'+d+'"></label><div id="times"></div><div id="choices"></div>'+
+ '<div id="length"></div><label>Дата<input type="date" id="start" min="'+today+'" max="2099-12-31" required value="'+d+'"></label><div id="times"></div><div id="choices"></div>'+
  '<div id="cost"></div><button class="primary" type="submit">'+(initial?(editing?'Применить':'Сохранить изменения'):'Добавить в заказ')+'</button></form>'
  if(!modal.open)modal.showModal()
  modal.scrollTop=0
@@ -327,7 +367,8 @@ function editItem(index){
   $('#cost').before(Object.assign(document.createElement('small'),{textContent:'Было · '+serviceDate(initial)}))
  }
  function update(change,starting=false){
-  const s=+$('#service').value,d=$('#start').value,len=s===2?30:60,flags=s===0?1:0
+  const s=+$('#service').value,d=$('#start').value,len=change?(starting&&initial?initial.len:s===2?30:60):+$('#duration').value,flags=s===0?1:0
+  if(change)$('#length').innerHTML=select('Длительность','duration',(s===2?[30,60,120,180]:[60,120,180]).map(n=>[n,n+' мин']),len)
   if(change){
    const groups=s===3?[['Помещение',[4]]]:s===4?[['Оборудование',[8]]]:[['Помещение',[0,1]],['Специалист',[2,5]],['Оборудование',s===0?[3]:[6]]]
    $('#choices').innerHTML=groups.map(([name,ids],i)=>select(name,'res'+i,ids.map(r=>[r,resources[r]]),starting&&initial?resourceIds(initial).find(r=>ids.includes(r))??ids[0]:ids[0])).join('')
@@ -337,8 +378,8 @@ function editItem(index){
   for(let m=480;m+len<=1200;m+=15)if(available({...o,m},others))slots.push([m,time(m)+'–'+time(m+len)])
   const chosen=slots.find(([m])=>m===prior)?.[0]??slots.find(([m])=>m===(d===today?1080:600))?.[0]??slots[0]?.[0]
   $('#times').innerHTML=select('Время','time',slots.length?slots:[[-1,'Нет свободного времени']],chosen)
-  const hint=!slots.length?'<p class="warn">Нет свободного времени. Измените дату или ресурсы.</p>':(prior>0&&chosen!==prior?'<p class="warn">Прежнее время недоступно. Проверьте новый интервал.</p>':'')+(flags?'<p>Перерыв до '+time(chosen+75)+'</p>':'')
-  $('#cost').innerHTML=hint+'<div class="payment"><span>Стоимость услуги</span><strong>'+money(prices[s])+'</strong><b>Итого за заказ</b><b>'+totalOf([...others,o])+'</b></div>'
+  const hint=!slots.length?'<p class="warn">Нет свободного времени. Измените дату или ресурсы.</p>':(prior>0&&chosen!==prior?'<p class="warn">Прежнее время недоступно. Проверьте новый интервал.</p>':'')+(flags?'<p>Перерыв до '+time(chosen+len+15)+'</p>':'')
+  $('#cost').innerHTML=hint+'<div class="payment"><span>Стоимость услуги</span><strong>'+money(cost(o))+'</strong><b>Итого за заказ</b><b>'+totalOf([...others,o])+'</b></div>'
   $('form .primary').disabled=!slots.length
   return slots.length?{...o,m:chosen}:null
  }
@@ -357,10 +398,10 @@ function review(error=''){
  const status=o=>!editing?'':!previous(o)?'Добавлена':sameSlot(o,previous(o))?'':'Перенесена'
  const removed=editing?changes().removed:[]
  const cancelled=removed.map(o=>'<article class="item cancelled"><b>'+services[o.s]+' · Отмена</b><small>'+serviceDate(o)+'</small>'+action('undo:'+o.id,'Восстановить')+'</article>').join('')
- const lines=cart.map((o,i)=>`<article class="item"><div><b>${services[o.s]}</b><b>${money(prices[o.s])}</b></div>
+ const lines=cart.map((o,i)=>`<article class="item"><div><b>${services[o.s]}</b><b>${money(cost(o))}</b></div>
  ${status(o)?'<small class="status">'+status(o)+(previous(o)?' · было '+serviceDate(previous(o)):'')+'</small>':''}
  <p>${serviceDate(o)}</p><small>${resourceIds(o).map(r=>resources[r]||r).join(' · ')}</small>
- ${o.flags?'<small>Перерыв до '+time(end(o))+'</small>':''}
+ ${o.flags&1?'<small>Перерыв до '+time(end(o))+'</small>':''}
  <div>${action('edit:'+i,editing&&o.id?'Перенести':'Изменить')}${editing&&o.id?action('cancel-draft:'+i,'Отменить услугу','link warn'):cart.length>1||editing?action('remove:'+i,'Удалить','link warn'):''}</div></article>`).join('')
  modal.innerHTML='<header>'+action(editing?'leave':'edit:0','‹','arr')+'<h1>'+(editing?'Заказ № '+editing.number:'Новый заказ')+'</h1>'+action(editing?'leave':'close','Отмена','cancel')+'</header><form class="sheet review">'+
  select('Заказчик','guest',pairs(guests),customer)+'<h3>Услуги · '+cart.length+'</h3>'+lines+cancelled+action('add','+ Добавить услугу','add')+
@@ -380,22 +421,40 @@ function review(error=''){
   saved.push(...items)
   localStorage.setItem('tlServiceDemo1',JSON.stringify(saved))
   const first=items.sort((a,b)=>a.d.localeCompare(b.d)||a.m-b.m)[0]
-  modal.close();day=first.d;filter=0;render(first.id);notify('Заказ № '+order+' создан · '+totalOf(items))
+  modal.close();day=first.d;filter=0;render(first.id);notify('Заказ № '+order+' создан',first)
  }
 }
 let timer
-function notify(t){clearTimeout(timer);$('#toast').textContent=t;$('#toast').hidden=false;timer=setTimeout(()=>$('#toast').hidden=true,2600)}
+
+function notify(t,o){
+ clearTimeout(timer)
+ const toast=$('#toast')
+ toast.innerHTML=o?btn('order:'+o.id,t+'<small>'+fmt(o.d)+' · '+range(o)+'</small>'):t
+ toast.hidden=false
+ timer=setTimeout(()=>toast.hidden=true,5500)
+}
+let picked,month
+function picker(){
+ const offset=(date(month).getDay()+6)%7
+ let html='Пн Вт Ср Чт Пт Сб Вс'.split(' ').map((x,i)=>'<b class="'+(i>4?'weekend':'')+'">'+x+'</b>').join('')+'<span></span>'.repeat(offset)
+ for(let d=month;d.slice(0,7)===month.slice(0,7);d=move(d,1))
+ html+=btn('pick:'+d,date(d).getDate(),(wk(d)?'weekend ':'')+(d===picked?'picked':d===today?'today':''))
+ const title=fmt(month,{month:'long'}).replace(/^./,c=>c.toUpperCase())+' '+month.slice(0,4)
+ orderScreen('Выбор даты','<div class="monthTitle">'+btn('month:-1','‹')+title+btn('month:1','›')+'</div><div class="month">'+html+'</div>'+btn('today','Сегодня','link')+btn('apply','Показать '+fmt(picked),'primary'))
+}
 document.addEventListener('click',e=>{
  let button=e.target.closest('[data-a]');if(!button)return
- let [a,v]=button.dataset.a.split(':'),i=+v,o=records().find(x=>x.id===i)
+ $('#toast').hidden=true
+ let [a,v,res]=button.dataset.a.split(':'),i=+v,o=records().find(x=>x.id===i)||saved.find(x=>x.id===i)
  switch(a){
  case 'close':if(editing&&modal.querySelector('[data-a^="drop:"]')){review();return}modal.close();return
  case 'legend':legend();return
  case 'mode':hours=!!i;break
  case 'filter':filter=i;break
  case 'prev':case 'next':day=move(day,(a==='prev'?-1:1)*(hours?1:3));break
- case 'date':sheet('Выбор даты','<label>Дата<input type="date" id="pick" min="2000-01-01" max="2099-12-31" value="'+day+'"></label>'+btn('today','Сегодня, 18 декабря','link')+btn('apply','Показать','primary'));return
- case 'today':case 'apply':if(a==='apply'&&(!$('#pick').value||!$('#pick').reportValidity()))return;day=a==='today'?today:$('#pick').value;modal.close();break
+ case 'date':case 'today':case 'pick':picked=a==='date'?day:a==='today'?today:v;month=picked.slice(0,8)+'01';picker();return
+ case 'month':if(i<0&&month>'2000-01-01'||i>0&&month<'2099-12-01')month=move(month,i<0?-1:31).slice(0,8)+'01';picker();return
+ case 'apply':day=picked;modal.close();break
  case 'new':newOrder();return
  case 'review':review();return
  case 'add':editItem(cart.length);return
@@ -411,9 +470,14 @@ document.addEventListener('click',e=>{
  case 'remove':if(editing||cart.length>1){cart.splice(i,1);review()}return
  case 'order':details(o);return
  case 'service':serviceDetails(o);return
- case 'guest':sheet('Заказчик',row('ФИО',fullNames[o.guest])+row('Телефон','+7 900 000-00-0'+o.guest,'phone:'+i)+row('Электронная почта','<a href="mailto:guest'+o.guest+'@example.com">guest'+o.guest+'@example.com</a>')+btn('order:'+i,'К заказу','link'));return
- case 'phone':sheet('Способ связи',['tel:','sms:'].map((s,j)=>'<a class="row" href="'+s+'+7900000000'+o.guest+'">'+(j?'Отправить SMS':'Позвонить')+'</a>').join('')+btn('guest:'+i,'К заказчику','link'));return
- case 'more':sheet('Другие заказы',v.split(',').map(id=>records().find(x=>x.id==id)).map(x=>row(services[x.s]+' · '+money(prices[x.s]),range(x)+' · '+x.len+' мин<br>'+guests[x.guest],'order:'+x.id)).join(''));return
+ case 'phone':{
+ const n='7900000000'+o.guest
+ sheet('Способ связи','+7 900 000-00-0'+o.guest+['tel:+'+n,'sms:+'+n,'https://t.me/+'+n,'https://wa.me/'+n].map((url,j)=>'<a class="choice" href="'+url+'">'+['Позвонить','Отправить SMS','Telegram','WhatsApp'][j]+'</a>').join(''))
+ $('.close').dataset.a='order:'+i
+ return}
+ case 'more':{
+ const others=v.split(',').map(id=>records().find(x=>x.id==id))
+ sheet('Ещё '+countLabel(others.length),fmt(others[0].d)+' · '+resources[res]+others.map(x=>btn('order:'+x.id,'<b>'+money(cost(x))+'</b>'+services[x.s]+'<small>'+range(x)+' · '+x.len+' мин</small><small>'+guests[x.guest]+'</small>','choice extra')).join(''));return}
  default:return
  }
  render()
